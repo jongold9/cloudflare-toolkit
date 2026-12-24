@@ -1,0 +1,21 @@
+# Example rules for `cft waf apply`. They are a starting point, not a policy: adapt them to your site.
+# `ref` is the permanent name of a rule. Changing it deletes the old rule and creates a new one.
+rules:
+  - ref: block-hidden-files
+    description: Block requests for files that must never be public
+    expression: >-
+      (http.request.uri.path contains "/.git/") or
+      (http.request.uri.path contains "/.env")
+    action: block
+
+  - ref: challenge-admin
+    description: Challenge visitors of the admin area from unknown networks
+    expression: >-
+      starts_with(http.request.uri.path, "/admin") and
+      not (ip.src in {192.0.2.0/24 2001:db8::/32})
+    action: managed_challenge
+
+  - ref: challenge-no-user-agent
+    description: Challenge clients that do not name themselves
+    expression: (http.user_agent eq "")
+    action: managed_challenge
